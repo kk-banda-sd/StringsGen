@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>device.plural</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>ipad</key>
+			<dict>
+				<key>NSStringLocalizedFormatKey</key>
+				<string>%#@value@</string>
+				<key>value</key>
+				<dict>
+					<key>NSStringFormatSpecTypeKey</key>
+					<string>NSStringPluralRuleType</string>
+					<key>NSStringFormatValueTypeKey</key>
+					<string>lld</string>
+					<key>one</key>
+					<string>%lld photo on iPad</string>
+					<key>other</key>
+					<string>%lld photos on iPad</string>
+				</dict>
+			</dict>
+		</dict>
+	</dict>
+	<key>device.title</key>
+	<dict>
+		<key>NSStringDeviceSpecificRuleType</key>
+		<dict>
+			<key>iphone</key>
+			<string>Tap here</string>
+			<key>mac</key>
+			<string>Click here</string>
+		</dict>
+	</dict>
+	<key>no.position</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%@ has %#@apples@</string>
+		<key>apples</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld apple</string>
+			<key>other</key>
+			<string>%lld apples</string>
+		</dict>
+	</dict>
+	<key>price.plural</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>f</string>
+			<key>one</key>
+			<string>%.1f star</string>
+			<key>other</key>
+			<string>%.1f stars</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

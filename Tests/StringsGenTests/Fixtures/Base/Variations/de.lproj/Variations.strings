@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>device.plural</key>
+	<string>device.plural</string>
+	<key>device.title</key>
+	<string>Hier auswählen</string>
+	<key>no.position</key>
+	<string>no.position</string>
+	<key>price.plural</key>
+	<string>price.plural</string>
+	<key>state.new</key>
+	<string>Neu</string>
+	<key>state.review</key>
+	<string>Prüfen</string>
+	<key>state.stale</key>
+	<string>Veraltet</string>
+	<key>untranslatable</key>
+	<string>Marke</string>
+</dict>
+</plist>

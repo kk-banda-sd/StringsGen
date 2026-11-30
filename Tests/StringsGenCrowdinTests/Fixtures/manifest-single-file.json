@@ -1,0 +1,20 @@
+{
+    "files": [
+        "/Localizable.xcstrings"
+    ],
+    "languages": [
+        "ru",
+        "en"
+    ],
+    "language_mapping": [],
+    "custom_languages": [],
+    "timestamp": 1795798498,
+    "content": {
+        "ru": [
+            "/content/Localizable.xcstrings"
+        ]
+    },
+    "mapping": [
+        "/mapping/Localizable.xcstrings"
+    ]
+}

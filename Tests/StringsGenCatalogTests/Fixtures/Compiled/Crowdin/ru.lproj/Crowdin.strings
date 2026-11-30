@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Sign In</key>
+	<string>Войти</string>
+	<key>broken.specifier</key>
+	<string>У вас %@ новых сообщений</string>
+	<key>greeting.name</key>
+	<string>Привет, %@!</string>
+	<key>invite.message</key>
+	<string>%2$@ приглашён пользователем %1$@</string>
+	<key>multiline.text</key>
+	<string>Первая строка
+Вторая строка</string>
+	<key>price.value</key>
+	<string>Цена: %.2f</string>
+	<key>settings_title</key>
+	<string>Настройки</string>
+	<key>tab.bar.home</key>
+	<string>Главная</string>
+	<key>terms.markdown</key>
+	<string>Прочтите **Условия** и [Политику конфиденциальности](https://example.com/privacy)</string>
+	<key>untranslated.key</key>
+	<string>Only in English</string>
+</dict>
+</plist>

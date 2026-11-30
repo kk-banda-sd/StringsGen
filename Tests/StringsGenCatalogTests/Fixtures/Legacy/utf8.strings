@@ -1,0 +1,5 @@
+/* Comment */
+"tab.bar.home" = "Главная";
+// line comment
+"multi" = "Line 1\nLine 2";
+"quote" = "Say \"hi\"";

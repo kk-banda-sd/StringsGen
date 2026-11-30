@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tool versions
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Test
+        run: swift test
+
+  ios:
+    name: Build for iOS
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      # The tests run on macOS; this catches iOS-only breakage and APIs newer than the deployment target.
+      - name: Build libraries
+        run: |
+          for scheme in StringsGen StringsGenCrowdin; do
+            xcodebuild build -scheme "$scheme" -destination 'generic/platform=iOS Simulator' -quiet
+          done
