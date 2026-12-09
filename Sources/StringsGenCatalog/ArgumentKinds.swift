@@ -53,7 +53,7 @@ public enum ArgumentKind: Hashable, Sendable {
     case double
     case other(String)
 
-    init(_ specifier: FormatSpecifier) {
+    public init(_ specifier: FormatSpecifier) {
         let wide = ["l", "ll", "q", "z", "t", "j"].contains(specifier.length)
         switch specifier.conversion {
         case "@": self = .object

@@ -41,6 +41,8 @@ private struct StringsSection: View {
 
     var body: some View {
         Section {
+            Text(.itemsCount(15))
+
             Text(.tabBarHome)
             Text(.signIn)
             Text(.greetingName("Alex"))

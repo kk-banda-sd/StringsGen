@@ -58,6 +58,7 @@ enum TableMerger {
     ) -> LocalizedValue? {
         guard let localization, localization.state == .translated else { return nil }
         let value = fixingLiteralNewlines(localization.value, source: source)
+            .resizingIntegers(to: source.argumentKinds() ?? [:])
         guard let reason = incompatibility(of: value, with: source) else { return value }
         issues.append(CatalogIssue(key: key, language: language, message: reason))
         return nil
@@ -100,6 +101,43 @@ extension LocalizedValue {
             return text
         }
         return found
+    }
+
+    /// Gives integer specifiers the size the source reads the argument as. Translations keep `%lld` after the
+    /// source moves to `%d` for Android, or the other way round; formatting them as they are would misread the argument.
+    fileprivate func resizingIntegers(to kinds: [Int: ArgumentKind]) -> LocalizedValue {
+        switch self {
+        case .text(let text):
+            return .text(Self.resizingIntegers(in: text, startingAt: 1, to: kinds))
+        case .formatted(let format, let variables):
+            var resized = variables
+            for (specifier, argument) in FormatSpecifier.arguments(in: format) {
+                guard let name = specifier.variable, let variable = variables[name] else { continue }
+                resized[name] = PluralVariable(
+                    valueType: variable.valueType.map { String(Self.resizingIntegers(in: "%" + $0, startingAt: argument, to: kinds).dropFirst()) },
+                    forms: variable.forms.mapValues { Self.resizingIntegers(in: $0, startingAt: argument, to: kinds) }
+                )
+            }
+            return .formatted(format: Self.resizingIntegers(in: format, startingAt: 1, to: kinds), variables: resized)
+        case .device(let variants):
+            return .device(variants.mapValues { $0.resizingIntegers(to: kinds) })
+        }
+    }
+
+    private static func resizingIntegers(in format: String, startingAt first: Int, to kinds: [Int: ArgumentKind]) -> String {
+        let integers: Set<ArgumentKind> = [.int32, .int64]
+        var result = ""
+        var cursor = format.startIndex
+        for (specifier, argument) in FormatSpecifier.arguments(in: format, startingAt: first) where specifier.variable == nil {
+            let kind = ArgumentKind(specifier)
+            guard let wanted = kinds[argument], wanted != kind, integers.contains(kind), integers.contains(wanted) else { continue }
+            var resized = specifier
+            resized.length = wanted == .int64 ? "ll" : ""
+            result += format[cursor..<specifier.range.lowerBound]
+            result += (specifier.position.map { "%\($0)$" } ?? "%") + resized.withoutPosition.dropFirst()
+            cursor = specifier.range.upperBound
+        }
+        return result + format[cursor...]
     }
 
     fileprivate func mapStrings(_ transform: (String) -> String) -> LocalizedValue {

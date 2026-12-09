@@ -242,7 +242,7 @@ For every key of the app's English table, and every language that has at least o
 2. otherwise the translation compiled into the app;
 3. otherwise English.
 
-A downloaded translation is rejected when it uses an argument the English string does not have, reads an argument as another type (`%@` for `%lld`), or references a plural variable it does not define. Leaving an argument out is fine — Russian `one` forms often do. Literal `\n` from an export becomes a line break. A downloaded English string replaces the app's English when its arguments match, so typos can be fixed without a release.
+A downloaded translation is rejected when it uses an argument the English string does not have, reads an argument as another type (`%@` for `%lld`), or references a plural variable it does not define. Leaving an argument out is fine — Russian `one` forms often do. An integer of another size (`%lld` where English has `%d`, or the other way round) is given the English size, so translations keep working after the source changes it. Literal `\n` from an export becomes a line break. A downloaded English string replaces the app's English when its arguments match, so typos can be fixed without a release.
 
 After an app update the bundle is rebuilt from the new app strings and the cached download, without network.
 
@@ -278,6 +278,7 @@ Names, argument labels and types match Xcode's generator, checked against `xcstr
 - symbols come from the source language's `.lproj` (`sourceLanguage` in `stringsgen.json`, `en` by default), or `Base.lproj` when it is missing;
 - every key gets a symbol, named by the same rules as for a catalog;
 - `.stringsdict` variables do not become argument labels — `Str.itemsCount(3)`, as with R.swift and SwiftGen;
+- `%d` and `%i` take `Int` rather than Xcode's `Int32`, so the same files can use the `%d` Android understands (values beyond `Int32` overflow);
 - `InfoPlist.strings`, and tables named like a storyboard or XIB (`Main.strings` next to `Main.storyboard`), are skipped.
 
 Each table name may come from a catalog or from `.strings` files, not both.

@@ -85,7 +85,7 @@ enum SymbolBuilder {
         // Foundation shows the key itself when a string has no source value.
         let value = entry.localizations[sourceLanguage]?.value ?? .text(key)
 
-        var arguments = Arguments(labelsVariables: source == .stringCatalog)
+        var arguments = Arguments(source: source)
         try arguments.collect(value)
         let parameters = try arguments.parameters()
 
@@ -159,11 +159,17 @@ enum SymbolBuilder {
 /// Arguments of a string, by position, gathered from its format and every plural or device form.
 struct Arguments {
     /// Whether `.stringsdict` variables name their argument, as substitutions do in a String Catalog.
-    var labelsVariables = true
+    var labelsVariables: Bool
+    var swiftTypes: [String: String]
     private(set) var types: [Int: String] = [:]
     private(set) var labels: [Int: String] = [:]
     /// First specifier seen for each argument, without position.
     private(set) var specifiers: [Int: String] = [:]
+
+    init(source: SymbolGenerator.Source) {
+        labelsVariables = source == .stringCatalog
+        swiftTypes = source == .stringCatalog ? Self.xcodeTypes : Self.stringsFileTypes
+    }
 
     mutating func collect(_ value: LocalizedValue) throws(SymbolFailure) {
         switch value {
@@ -184,7 +190,7 @@ struct Arguments {
                 for form in variable.forms.values {
                     try scan(form, startingAt: argument)
                 }
-                if types[argument] == nil, let valueType = variable.valueType, let type = Self.swiftTypes[valueType] {
+                if types[argument] == nil, let valueType = variable.valueType, let type = swiftTypes[valueType] {
                     types[argument] = type
                     specifiers[argument] = "%" + valueType
                 }
@@ -214,7 +220,7 @@ struct Arguments {
     }
 
     private mutating func record(_ specifier: FormatSpecifier, argument: Int) throws(SymbolFailure) {
-        guard let type = Self.swiftTypes[specifier.valueType] else {
+        guard let type = swiftTypes[specifier.valueType] else {
             throw SymbolFailure("Unable to create a Swift type from the format specifier “\(specifier.withoutPosition)”")
         }
         if let existing = types[argument], existing != type {
@@ -233,10 +239,14 @@ struct Arguments {
     }
 
     /// The types Xcode maps format specifiers to; anything else fails the build there too.
-    static let swiftTypes: [String: String] = [
+    static let xcodeTypes: [String: String] = [
         "d": "Int32", "ld": "Int", "lld": "Int",
         "u": "UInt32", "lu": "UInt", "llu": "UInt",
         "f": "Float", "lf": "Double", "g": "Double",
         "@": "String",
     ]
+
+    /// `.strings` files are shared with Android, which only knows `%d`, so it takes `Int` as with R.swift.
+    /// Foundation reads the low half of the 64-bit argument, right for any value that fits in `Int32`.
+    static let stringsFileTypes = xcodeTypes.merging(["d": "Int", "i": "Int"]) { $1 }
 }

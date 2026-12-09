@@ -102,6 +102,26 @@ struct GenerationTests {
         #expect(source.contains(#"defaultValue: "\(arg1, specifier: "%lld") items","#))
     }
 
+    @Test func takesIntForPlainIntegerSpecifiersOfStringsFiles() throws {
+        let strings = try write(#""seats.left" = "%d seats left, %i booked";"#, to: "en.lproj/Localizable.strings")
+        let stringsdict = try write(PropertyListSerialization.data(fromPropertyList: ["days.count": [
+            "NSStringLocalizedFormatKey": "%#@days@",
+            "days": [
+                "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
+                "NSStringFormatValueTypeKey": "d",
+                "one": "%d day",
+                "other": "%d days",
+            ],
+        ]], format: .xml, options: 0), to: "en.lproj/Localizable.stringsdict")
+
+        let (source, messages) = try generate([strings, stringsdict])
+
+        #expect(messages.isEmpty)
+        #expect(source.contains("static func seatsLeft(_ arg1: Int, _ arg2: Int) -> LocalizedStringResource {"))
+        #expect(source.contains(#"defaultValue: "\(arg1, specifier: "%d") seats left, \(arg2, specifier: "%i") booked","#))
+        #expect(source.contains("static func daysCount(_ arg1: Int) -> LocalizedStringResource {"))
+    }
+
     @Test func readsBaseWhenTheSourceLanguageHasNoFolderAndSkipsInfoPlist() throws {
         let base = try write(#""title" = "Title";"#, to: "Base.lproj/Localizable.strings")
         let infoPlist = try write(#""CFBundleDisplayName" = "App";"#, to: "en.lproj/InfoPlist.strings")

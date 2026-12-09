@@ -65,6 +65,26 @@ struct TableMergerTests {
         #expect(issues.map(\.key) == ["greeting.name"])
     }
 
+    @Test func givesTranslationsTheSourcesIntegerSize() throws {
+        func plural(_ valueType: String, _ forms: [PluralCategory: String]) -> LocalizedValue {
+            .formatted(format: "%1$#@days@ from %2$@", variables: ["days": PluralVariable(valueType: valueType, forms: forms)])
+        }
+        let base = StringCatalog(sourceLanguage: "en", tables: ["en": [
+            "days": .init(plural("d", [.one: "%d day", .other: "%d days"])),
+            "seats": .init(.text("%d of %lld seats")),
+        ]])
+        let overlay = StringCatalog(sourceLanguage: "en", tables: ["ru": [
+            "days": .init(plural("lld", [.one: "%lld день", .few: "%lld дня", .other: "%lld дней"])),
+            "seats": .init(.text("%2$d мест, занято %1$lld")),
+        ]])
+
+        let (tables, issues) = TableMerger.merge(base: base, overlay: overlay)
+
+        #expect(issues.isEmpty)
+        #expect(tables["ru"]?["days"] == plural("d", [.one: "%d день", .few: "%d дня", .other: "%d дней"]))
+        #expect(tables["ru"]?["seats"] == .text("%2$lld мест, занято %1$d"))
+    }
+
     @Test func leavesOutLanguagesWithNothingTranslated() throws {
         let overlay = StringCatalog(sourceLanguage: "en", tables: [
             "de": ["tab.bar.home": .init(.text("Home"), state: .new)],
