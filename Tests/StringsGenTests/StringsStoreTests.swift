@@ -44,6 +44,33 @@ struct StringsStoreTests {
         #expect(updated.availableLanguages == ["en", "ru"])
     }
 
+    @Test func rebuildsWhenTheAppTablesChangeAtTheSameVersion() throws {
+        let resources = try copyResources()
+        let old = try #require(try makeStore(resources: resources).bundleURL)
+        let russian = resources.appending(path: "ru.lproj", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: russian, withIntermediateDirectories: true)
+        try Data(#""tab.bar.home" = "Главная";"#.utf8).write(to: russian.appending(path: "Localizable.strings"))
+
+        let rebuilt = try makeStore(resources: resources, preferredLanguages: ["ru", "en"])
+
+        #expect(rebuilt.bundleURL != old)
+        #expect(!FileManager.default.fileExists(atPath: old.path(percentEncoded: false)))
+        #expect(rebuilt.availableLanguages == ["en", "ru"])
+        #expect(try lookup("tab.bar.home", in: rebuilt, language: "ru") == "Главная")
+    }
+
+    @Test func reusesTheBundleWhileTheAppTablesStayTheSame() throws {
+        let resources = try copyResources()
+        let first = try makeStore(resources: resources)
+        // Touching the files without changing them must not cost a rebuild.
+        let english = resources.appending(path: "en.lproj/Localizable.strings")
+        try Data(contentsOf: english).write(to: english)
+
+        let second = try makeStore(resources: resources)
+
+        #expect(second.bundleURL == first.bundleURL)
+    }
+
     @Test func changingTheLanguageNotifiesObservers() throws {
         try cacheDownload()
         let store = try makeStore(preferredLanguages: ["en"])
@@ -88,15 +115,26 @@ struct StringsStoreTests {
 
     // MARK: - Helpers
 
-    private func makeStore(appVersion: String = "1.0 (1)", preferredLanguages: [String] = ["en"]) throws -> StringsStore {
+    private func makeStore(
+        resources: URL? = nil,
+        appVersion: String = "1.0 (1)",
+        preferredLanguages: [String] = ["en"]
+    ) throws -> StringsStore {
         StringsStore(configuration: .init(
-            resources: try Fixture.resources("Localizable"),
+            resources: try resources ?? Fixture.resources("Localizable"),
             developmentLanguage: "en",
             appVersion: appVersion,
             directory: directory,
             preferredLanguages: preferredLanguages,
             persistsLanguageChoice: false
         ))
+    }
+
+    /// App resources the test can change.
+    private func copyResources() throws -> URL {
+        let copy = directory.deletingLastPathComponent().appending(path: "\(directory.lastPathComponent)-app", directoryHint: .isDirectory)
+        try FileManager.default.copyItem(at: Fixture.resources("Localizable"), to: copy)
+        return copy
     }
 
     private func cacheDownload() throws {

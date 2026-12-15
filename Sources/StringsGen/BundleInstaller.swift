@@ -1,10 +1,11 @@
+import CryptoKit
 import Foundation
 import OSLog
 import StringsGenCatalog
 
 /// Owns the on-disk layout:
 ///
-///     <directory>/state.json        which bundle is current, for which app version
+///     <directory>/state.json        which bundle is current, built from which app tables
 ///     <directory>/download/         the last download, kept to rebuild without network:
 ///                                   <Table>.xcstrings, or <language>.lproj/<Table>.strings(dict)
 ///     <directory>/<UUID>.bundle     the installed tables
@@ -12,6 +13,8 @@ struct BundleInstaller: Sendable {
     struct Installation: Codable, Equatable, Sendable {
         var bundle: String
         var appVersion: String
+        /// ``BundleInstaller/tablesFingerprint()`` when the bundle was built.
+        var tablesFingerprint: String?
         var languages: [String]
         /// ``StringsDownload/version`` of the cached download, if any.
         var downloadVersion: String?
@@ -32,11 +35,12 @@ struct BundleInstaller: Sendable {
         configuration.directory.appending(path: installation.bundle, directoryHint: .isDirectory)
     }
 
-    /// The bundle of the last launch while it still matches this app version, otherwise a fresh build.
+    /// The bundle of the last launch while it still matches this app version and its tables, otherwise a fresh build.
     func restoreOrBuild() throws -> Installation {
         let previous = (try? Data(contentsOf: stateURL)).flatMap { try? JSONDecoder().decode(Installation.self, from: $0) }
         if let previous,
            previous.appVersion == configuration.appVersion,
+           previous.tablesFingerprint == tablesFingerprint(),
            FileManager.default.fileExists(atPath: bundleURL(previous).path(percentEncoded: false)) {
             return previous
         }
@@ -64,6 +68,7 @@ struct BundleInstaller: Sendable {
         let installation = Installation(
             bundle: "\(UUID().uuidString).bundle",
             appVersion: configuration.appVersion,
+            tablesFingerprint: tablesFingerprint(),
             languages: tables.keys.sorted(),
             downloadVersion: overlay == nil ? nil : downloadVersion
         )
@@ -138,6 +143,21 @@ struct BundleInstaller: Sendable {
         for item in items where item.pathExtension == "bundle" && item.lastPathComponent != current.bundle {
             try? fileManager.removeItem(at: item)
         }
+    }
+
+    /// A hash of the app's compiled tables. Debug builds often keep the version and build number while strings change.
+    func tablesFingerprint() -> String? {
+        guard let resources = configuration.resources else { return nil }
+        let folders = (try? FileManager.default.contentsOfDirectory(at: resources, includingPropertiesForKeys: nil)) ?? []
+        var hash = SHA256()
+        for folder in folders.filter({ $0.pathExtension == "lproj" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            for file in ["\(configuration.table).strings", "\(configuration.table).stringsdict"] {
+                guard let data = try? Data(contentsOf: folder.appending(path: file)) else { continue }
+                hash.update(data: Data("\(folder.lastPathComponent)/\(file) \(data.count)\n".utf8))
+                hash.update(data: data)
+            }
+        }
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     private func baseCatalog() throws -> StringCatalog {

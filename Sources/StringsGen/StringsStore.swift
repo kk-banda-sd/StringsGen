@@ -235,7 +235,7 @@ extension StringsStore {
         /// Folder with the app's compiled `.lproj` tables.
         public var resources: URL?
         public var developmentLanguage: String
-        /// Changes when the app is updated; the installed bundle is rebuilt then, since the app's own strings changed.
+        /// Changes when the app is updated; the installed bundle is rebuilt then, as are changed app tables at any version.
         public var appVersion: String
         /// Where downloaded and installed tables live.
         public var directory: URL
